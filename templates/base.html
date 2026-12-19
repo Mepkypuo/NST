@@ -25,7 +25,10 @@
 					<div class="last">
 						{% if user.is_authenticated %}
 						<li><a href="{% url 'users:profile' %}">{{user.username}}</a></li>
-						<li><a href="{% url 'users:logout' %}">Выйти</a></li>
+						<li><form method="post" action="{% url 'users:logout' %}">
+                            {% csrf_token %}
+                            <button class="logout" type="submit">Выйти</button>
+                        </form></li>
 						{% else%}
 						<li><a href="{% url 'users:login' %}">Вход</a></li>
 						<li><a href="{% url 'users:register' %}">Регистрация</a></li>
@@ -42,6 +45,7 @@
 {% endblock %}
 	</div>
 </div>
+<footer>© {% now "Y" %} NSTourney</footer>
 </body>
 </html>
 

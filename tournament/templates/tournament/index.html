@@ -3,9 +3,18 @@
 
 {% block content %}
 <div class="features">
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<h1>{{ tournament.name }}</h1>
+{% if participant.team_id %}<p>Команда «{{ participant.team.name }}»</p>{% endif %}
 <div>
     {% if selected_question %}
+        {% if selected_question.stage %}<p>{{ selected_question.stage.name }}</p>{% endif %}
+        <p>Баллы за задание — {{ selected_question.points }}</p>
         <h2>{{ selected_question.question_text }}</h2>
+        {% if selected_question.image_one %}
+        <img src="{% url 'tournament:question_image' tournament.pk selected_question.pk %}"
+             alt="Иллюстрация к заданию" style="max-width:100%;height:auto">
+        {% endif %}
     {% else %}
         <h2>Выберите номер вопроса из списка</h2>
     {% endif %}
@@ -13,12 +22,15 @@
 <form method="post" action="">
     {% csrf_token %}
     {% for question in questions %}
-        {% if question.tournament.name == tournament.name %}
-            <button type="submit" name="question_id" value="{{ question.id }}">{{ forloop.counter }}</button>
-        {% endif %}
+        {% ifchanged question.stage_id %}<p>{{ question.stage.name|default:"Задания" }}</p>{% endifchanged %}
+            <button type="submit" name="question_id" value="{{ question.id }}">{{ forloop.counter }}{% if question.participant_answers %} ✓{% endif %}</button>
     {% endfor %}
     <input type="hidden" name="form_type" value="choose_question">
 </form>
+<small>✓ — ответ сохранён</small>
+{% if selected_question and not can_submit %}
+<p>Ответ от команды отправляет капитан.</p>
+{% elif selected_question %}
 <form method="post">
     {% csrf_token %}
     {{ answer_form.as_p }}
@@ -26,10 +38,6 @@
     <p><button type="submit" class="button_register">Отправить ответ</button></p>
     <input type="hidden" name="form_type" value="submit_answer">
 </form>
+{% endif %}
 </div>
-
-
 {% endblock %}
-
-
-
